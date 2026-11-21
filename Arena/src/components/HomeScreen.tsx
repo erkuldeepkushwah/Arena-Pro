@@ -16,6 +16,7 @@ import { useNotifications } from "../hooks/useNotifications";
 import { playCoinSound, playNotificationSound } from "../utils/sounds";
 import coinIcon from "../assets/coin.png";
 import { fileToAvatarDataUrl, saveAvatar } from "../utils/avatar";
+import { CricketMatches } from "./CricketMatches";
 
 interface HomeScreenProps {
   onNavigate: (page: string) => void;
@@ -447,6 +448,8 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
           </div>
         </div>
       </div>
+
+      <CricketMatches />
 
       {/* Top Promotion */}
       <div className="px-5">
