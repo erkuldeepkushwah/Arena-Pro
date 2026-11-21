@@ -4,7 +4,7 @@
 
 Built with **React.js, Vite, and Tailwind CSS**, Arena Pro provides a fast, responsive, and engaging gaming experience with a modern esports-inspired interface.
 
-🌐 **Live Demo:** https://arena-pro.ai.studio/
+🌐 **Live Demo:** https://arena-pro.pages.dev
 
 ---
 
