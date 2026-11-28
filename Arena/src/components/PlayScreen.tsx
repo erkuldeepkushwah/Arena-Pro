@@ -916,17 +916,18 @@ export const PlayScreen: React.FC = () => {
     }
   };
 
-  // Separate-origin demo game. No Arena wallet, user identifiers or payouts are passed.
+  // Fit the entire portrait cabinet inside Arena's app width and available viewport height.
+  // The separate-origin demo has no access to Arena wallet data.
   const renderTigerSpin = () => (
-    <section className="px-3 pt-3 pb-4" aria-label="Tiger Spin demo arcade">
-      <div className="rounded-2xl overflow-hidden border border-amber-800 bg-[#650b17] shadow-md">
-        <header className="px-4 py-3 flex items-center justify-between gap-2 text-amber-100">
-          <div>
-            <h2 className="font-black text-lg">Tiger Spin</h2>
-            <p className="text-[11px]">Demo credits only • No cash value or withdrawals</p>
-          </div>
-          <a href="https://tiger-spin.pages.dev/" target="_blank" rel="noopener noreferrer" className="shrink-0 rounded-lg border border-amber-300/60 px-2.5 py-2 text-xs font-bold">Full screen ↗</a>
-        </header>
+    <section className="flex min-h-0 w-full flex-1 flex-col overflow-hidden bg-[#650b17]" aria-label="Tiger Spin demo arcade">
+      <header className="flex shrink-0 items-center justify-between gap-2 px-3 py-1.5 text-amber-100">
+        <div className="min-w-0">
+          <h2 className="text-sm font-black leading-tight">Tiger Spin</h2>
+          <p className="text-[10px] leading-tight">Demo credits only · No cash value</p>
+        </div>
+        <a href="https://tiger-spin.pages.dev/" target="_blank" rel="noopener noreferrer" className="shrink-0 rounded-lg border border-amber-300/60 px-2 py-1.5 text-[11px] font-bold">Full screen ↗</a>
+      </header>
+      <div className="relative flex min-h-0 flex-1 items-center justify-center overflow-hidden bg-[#160908]">
         <iframe
           title="Tiger Spin demo game"
           src="https://tiger-spin.pages.dev/"
@@ -934,16 +935,15 @@ export const PlayScreen: React.FC = () => {
           allow="fullscreen"
           allowFullScreen
           referrerPolicy="no-referrer"
-          className="block w-full border-0 bg-[#650b17]"
-          style={{ height: 'clamp(380px, calc(100dvh - 210px), 760px)' }}
+          className="block h-full w-full border-0"
+          style={{ minHeight: 0 }}
         />
-        <p className="px-3 py-2 text-center text-[11px] text-amber-100">Game not loading? <a href="https://tiger-spin.pages.dev/" target="_blank" rel="noopener noreferrer" className="underline">Open the standalone demo</a>.</p>
       </div>
     </section>
   );
 
   return (
-    <div className="pb-28 bg-[#f8f9fa] min-h-screen font-sans relative">
+    <div className={activeTab === "tiger" ? "relative flex h-[calc(100dvh-96px)] min-h-[320px] w-full flex-col overflow-hidden bg-[#f8f9fa] font-sans" : "pb-28 bg-[#f8f9fa] min-h-screen font-sans relative"}>
       <AnimatePresence>
         {showInsufficientCoinsModal && (
           <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
@@ -979,7 +979,7 @@ export const PlayScreen: React.FC = () => {
         )}
       </AnimatePresence>
 
-      <div className="px-5 mb-2 mt-4">
+      <div className={activeTab === "tiger" ? "mx-3 my-2 shrink-0" : "px-5 mb-2 mt-4"}>
         <div className="flex bg-white rounded-xl shadow-sm p-1 border border-gray-100 shadow-[0_4px_12px_rgba(0,0,0,0.02)] h-12">
           <button
             onClick={() => setActiveTab("match")}
