@@ -3,7 +3,6 @@ import {
   ChevronLeft,
   Gamepad2,
   Trophy,
-  HelpCircle,
   CheckCircle2,
   XCircle,
   Users,
@@ -18,13 +17,11 @@ import {
   Wallet,
   Calendar,
   X,
-  Lightbulb,
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   useCricketMatches,
   useTournaments,
-  useQuizConfig,
   useUserProfile,
   useSiteConfig,
 } from "../hooks/useFirebaseData";
@@ -36,7 +33,6 @@ import {
   saveJoinedMatches,
   saveJoinedTournaments,
   saveTournamentDetails,
-  addCoinsToWallet,
   deductCoinsFromWallet,
 } from "../gameplayConfig";
 
@@ -119,12 +115,11 @@ const GAMES_LIST = [
 ];
 
 export const PlayScreen: React.FC = () => {
-  const [activeTab, setActiveTab] = useState<"match" | "cricket" | "quiz">(
+  const [activeTab, setActiveTab] = useState<"match" | "cricket" | "tiger">(
     "match",
   );
 
   // Dynamic Game Configs
-  const QUIZ_CONFIG = useQuizConfig();
   const CRICKET_MATCHES = useCricketMatches();
   const siteCfg = useSiteConfig();
   const coinSrc = siteCfg?.coinIcon || coinIcon;
@@ -144,9 +139,6 @@ export const PlayScreen: React.FC = () => {
     "upcoming" | "live" | "ended"
   >("upcoming");
   const [showTeamSelectModal, setShowTeamSelectModal] = useState(false);
-  const [quizView, setQuizView] = useState<"start" | "playing" | "result">(
-    "start",
-  );
 
   // Selections
   const [selectedGame, setSelectedGame] = useState<string | null>(null);
@@ -154,10 +146,6 @@ export const PlayScreen: React.FC = () => {
   const [selectedCricketMatch, setSelectedCricketMatch] = useState<any>(null);
   const [selectedTeam, setSelectedTeam] = useState<string | null>(null);
 
-  // Quiz State
-  const [currentQuestionIdx, setCurrentQuestionIdx] = useState(0);
-  const [correctAnswers, setCorrectAnswers] = useState(0);
-  const [quizRewarded, setQuizRewarded] = useState(false);
 
   const [joinModal, setJoinModal] = useState<{ show: boolean; room: any }>({ show: false, room: null });
   const [showInsufficientCoinsModal, setShowInsufficientCoinsModal] = useState(false);
@@ -206,26 +194,6 @@ export const PlayScreen: React.FC = () => {
     }
   };
 
-
-  useEffect(() => {
-    if (quizView === "result" && !quizRewarded) {
-      let multiplier = 0;
-      if (correctAnswers >= 5) multiplier = 2;
-      else if (correctAnswers >= 4) multiplier = 1.5;
-      else if (correctAnswers >= 2) multiplier = 1.25;
-
-      const reward = QUIZ_CONFIG.entryFee * multiplier;
-      if (reward > 0) {
-        addCoinsToWallet(reward, coins);
-        logTransaction(auth.currentUser?.uid, {
-          type: "winnings",
-          amount: reward,
-          description: `Quiz reward (${correctAnswers} correct)`,
-        });
-      }
-      setQuizRewarded(true);
-    }
-  }, [quizView, correctAnswers, QUIZ_CONFIG.entryFee, quizRewarded]);
 
   // Match Flow
   const renderMatch = () => {
@@ -948,251 +916,31 @@ export const PlayScreen: React.FC = () => {
     }
   };
 
-  // Quiz Flow
-  const renderQuiz = () => {
-    if (quizView === "start") {
-      return (
-        <div className="p-4 flex flex-col space-y-4">
-          <div className="bg-white rounded-[20px] sm:rounded-[28px] shadow-[0_3px_12px_rgba(0,0,0,0.06)] border border-gray-100 p-5 flex flex-col items-center relative overflow-hidden">
-            {/* Background elements */}
-            <div className="absolute top-8 left-8">
-              <Sparkles
-                className="w-3 h-3 text-green-300 opacity-60"
-                fill="currentColor"
-              />
-            </div>
-            <div className="absolute bottom-24 right-8">
-              <Sparkles
-                className="w-3 h-3 text-blue-300 opacity-60"
-                fill="currentColor"
-              />
-            </div>
-            <div className="absolute top-12 right-12">
-              <Sparkles
-                className="w-4 h-4 text-yellow-400 opacity-60"
-                fill="currentColor"
-              />
-            </div>
-            <div className="absolute top-24 left-10">
-              <Sparkles
-                className="w-2.5 h-2.5 text-yellow-500 opacity-60"
-                fill="currentColor"
-              />
-            </div>
-
-            <div className="relative inline-flex items-center justify-center w-28 h-28 bg-gradient-to-br from-blue-500 to-blue-600 rounded-full shadow-md shadow-blue-500/20 mb-6 border-[4px] border-blue-50 z-10 mt-2">
-              <div className="w-[96px] h-[96px] bg-white rounded-full flex items-center justify-center">
-                <span className="text-[#2563eb] text-[56px] font-black drop-shadow-sm leading-none pt-1">
-                  ?
-                </span>
-              </div>
-              <div className="absolute -bottom-2 bg-gradient-to-b from-yellow-400 to-yellow-500 text-[9px] font-black px-4 py-1 rounded uppercase tracking-wider text-yellow-950 border-b-2 border-yellow-600 shadow-sm shadow-yellow-500/30">
-                UP TO 2X
-              </div>
-              {/* Ribbon tails */}
-              <div
-                className="absolute -bottom-1 -left-2 w-0 h-0 border-t-[8px] border-t-yellow-600 border-l-[8px] border-l-transparent"
-                style={{ zIndex: -1 }}
-              ></div>
-              <div
-                className="absolute -bottom-1 -right-2 w-0 h-0 border-t-[8px] border-t-yellow-600 border-r-[8px] border-r-transparent"
-                style={{ zIndex: -1 }}
-              ></div>
-            </div>
-
-            <div className="text-center mb-5">
-              <h2 className="text-[22px] font-black text-[#111] mb-1 tracking-tight">
-                Daily Quiz Challenge
-              </h2>
-              <p className="text-gray-500 text-sm">
-                Answer correctly to{" "}
-                <span className="font-bold text-[#2563eb]">multiply</span> your
-                coins!
-              </p>
-            </div>
-
-            <div className="grid grid-cols-3 gap-2 w-full mb-5">
-              <div className="bg-white border border-green-100 rounded-xl p-2.5 flex flex-col items-center shadow-sm shadow-green-500/5">
-                <div className="flex items-center gap-1 text-green-600 font-bold text-xs mb-1">
-                  <StarIcon className="w-3 h-3 fill-current" />
-                  2+ Right
-                </div>
-                <div className="text-green-600 font-black text-xl">1.25x</div>
-              </div>
-              <div className="bg-white border border-blue-100 rounded-xl p-2.5 flex flex-col items-center shadow-sm shadow-blue-500/5">
-                <div className="flex items-center gap-1 text-blue-500 font-bold text-xs mb-1">
-                  <StarIcon className="w-3 h-3 fill-current" />4 Right
-                </div>
-                <div className="text-blue-500 font-black text-xl">1.5x</div>
-              </div>
-              <div className="bg-white border border-blue-100 rounded-xl p-2.5 flex flex-col items-center shadow-sm shadow-blue-500/5">
-                <div className="flex items-center gap-1 text-blue-600 font-bold text-xs mb-1">
-                  <StarIcon className="w-3 h-3 fill-current" />5 Right
-                </div>
-                <div className="text-blue-600 font-black text-xl">2x</div>
-              </div>
-            </div>
-
-            <div className="bg-white border border-gray-100 shadow-sm flex items-center justify-center gap-2 px-5 py-2.5 rounded-full mb-5 text-sm font-medium">
-              <div className="w-5 h-5 bg-yellow-400 rounded-full flex items-center justify-center">
-                <StarIcon className="w-3 h-3 text-yellow-100 fill-white" />
-              </div>
-              <span className="text-gray-500">Entry Fee:</span>
-              <span className="font-black text-[#111]">{QUIZ_CONFIG.entryFee || 0} Coins</span>
-            </div>
-
-            <button
-              onClick={async () => {
-                const fee = QUIZ_CONFIG.entryFee || 0;
-                if (fee > 0) {
-                  if (coins < fee) {
-                    setShowInsufficientCoinsModal(true);
-                    return;
-                  }
-                  await deductCoinsFromWallet(fee, coins);
-                  await logTransaction(auth.currentUser?.uid, {
-                    type: "game-entry",
-                    amount: fee,
-                    description: "Quiz entry",
-                  });
-                }
-                setCurrentQuestionIdx(0);
-                setCorrectAnswers(0);
-                setQuizRewarded(false);
-                setQuizView("playing");
-              }}
-              className="w-[200px] bg-gradient-to-r from-[#3b82f6] to-[#2563eb] text-white py-3.5 rounded-[18px] font-bold shadow-md shadow-blue-500/25 flex items-center justify-center gap-2 text-base transition-transform active:scale-[0.98] mx-auto"
-            >
-              <PlayCircle className="w-5 h-5 fill-white text-blue-600" />
-              Play
-            </button>
-          </div>
-        </div>
-      );
-    }
-
-    if (quizView === "playing") {
-      const q = QUIZ_CONFIG.questions[currentQuestionIdx];
-
-      if (!q) {
-        return (
-          <div className="p-4">
-            <div className="bg-white rounded-[20px] sm:rounded-[28px] p-6 text-center border border-gray-100 shadow-[0_3px_12px_rgba(0,0,0,0.06)]">
-              <HelpCircle className="w-10 h-10 text-gray-300 mx-auto mb-3" />
-              <p className="text-gray-600 font-bold">No questions available right now.</p>
-              <p className="text-gray-400 text-[13px] mt-1">Please check back later.</p>
-            </div>
-          </div>
-        );
-      }
-
-      return (
-        <div className="p-4 space-y-6">
-          <div className="flex justify-between items-center px-2">
-            <span className="font-bold text-gray-500 bg-gray-100 px-3 py-1 rounded-full text-sm">
-              Question {currentQuestionIdx + 1}/{QUIZ_CONFIG.questions.length}
-            </span>
-            <span className="font-bold text-[#2563eb] bg-blue-50 px-3 py-1 rounded-full text-sm">
-              Correct: {correctAnswers}
-            </span>
-          </div>
-
-          <div className="bg-white p-5 sm:p-6 rounded-[20px] sm:rounded-[28px] shadow-[0_3px_12px_rgba(0,0,0,0.06)] border border-gray-100 mt-4 relative overflow-hidden">
-            <div className="absolute top-0 left-0 w-full h-1 bg-gray-100">
-              <div
-                className="h-full bg-blue-500 transition-all"
-                style={{
-                  width: `${pct(currentQuestionIdx, QUIZ_CONFIG.questions.length)}%`,
-                }}
-              ></div>
-            </div>
-
-            <h3 className="text-lg sm:text-xl font-bold text-gray-800 mb-8 mt-2 leading-snug">
-              {q.q}
-            </h3>
-
-            <div className="space-y-3">
-              {q.options.map((opt, i) => (
-                <button
-                  key={i}
-                  onClick={() => {
-                    const isCorrect = i === q.correctIdx;
-                    if (isCorrect) setCorrectAnswers((prev) => prev + 1);
-
-                    if (currentQuestionIdx < QUIZ_CONFIG.questions.length - 1) {
-                      setCurrentQuestionIdx((prev) => prev + 1);
-                    } else {
-                      // Finished. Do NOT bump the score again here — the branch
-                      // above already counted this answer, so answering the last
-                      // question correctly used to score twice and inflate the
-                      // multiplier (and therefore the payout).
-                      setTimeout(() => setQuizView("result"), 300);
-                    }
-                  }}
-                  className="w-full text-left bg-gray-50 p-4 rounded-xl border-2 border-transparent font-medium text-gray-700 hover:bg-blue-50 hover:border-blue-200 transition-all active:scale-[0.98]"
-                >
-                  {opt}
-                </button>
-              ))}
-            </div>
-          </div>
-        </div>
-      );
-    }
-
-    if (quizView === "result") {
-      let multiplier = 0;
-      if (correctAnswers >= 5) multiplier = 2;
-      else if (correctAnswers >= 4) multiplier = 1.5;
-      else if (correctAnswers >= 2) multiplier = 1.25;
-
-      const reward = QUIZ_CONFIG.entryFee * multiplier;
-      const isWinner = reward > 0;
-
-      return (
-        <div className="p-4 text-center space-y-6 mt-10">
-          {isWinner ? (
-            <Trophy className="w-24 h-24 text-[#fbbf24] mx-auto drop-shadow-lg" />
-          ) : (
-            <XCircle className="w-24 h-24 text-red-400 mx-auto drop-shadow-md" />
-          )}
-
+  // Separate-origin demo game. No Arena wallet, user identifiers or payouts are passed.
+  const renderTigerSpin = () => (
+    <section className="px-3 pt-3 pb-4" aria-label="Tiger Spin demo arcade">
+      <div className="rounded-2xl overflow-hidden border border-amber-800 bg-[#650b17] shadow-md">
+        <header className="px-4 py-3 flex items-center justify-between gap-2 text-amber-100">
           <div>
-            <h2 className="text-2xl font-bold text-gray-800 mb-1">
-              {isWinner ? "Quiz Completed!" : "Better luck next time!"}
-            </h2>
-            <p className="text-gray-500">
-              You answered{" "}
-              <span className="font-bold text-black">{correctAnswers}</span> out
-              of {QUIZ_CONFIG.questions.length} correctly.
-            </p>
+            <h2 className="font-black text-lg">Tiger Spin</h2>
+            <p className="text-[11px]">Demo credits only • No cash value or withdrawals</p>
           </div>
-
-          <div
-            className={`p-4 rounded-xl border ${isWinner ? "bg-yellow-50 border-yellow-200" : "bg-gray-50 border-gray-200"}`}
-          >
-            <p
-              className={`text-lg font-bold ${isWinner ? "text-yellow-700" : "text-gray-600"}`}
-            >
-              {isWinner ? `You won ${reward} Coins! 🎉` : "You won 0 Coins."}
-            </p>
-          </div>
-
-          <button
-            onClick={() => {
-              setQuizView("start");
-              setCurrentQuestionIdx(0);
-              setCorrectAnswers(0);
-              setQuizRewarded(false);
-            }}
-            className="w-full bg-[#2563eb] text-white py-3.5 rounded-xl font-bold shadow-md shadow-blue-500/20 active:scale-[0.98] transition-transform"
-          >
-            Back to Quiz Base
-          </button>
-        </div>
-      );
-    }
-  };
+          <a href="https://tiger-spin.pages.dev/" target="_blank" rel="noopener noreferrer" className="shrink-0 rounded-lg border border-amber-300/60 px-2.5 py-2 text-xs font-bold">Full screen ↗</a>
+        </header>
+        <iframe
+          title="Tiger Spin demo game"
+          src="https://tiger-spin.pages.dev/"
+          sandbox="allow-scripts allow-same-origin"
+          allow="fullscreen"
+          allowFullScreen
+          referrerPolicy="no-referrer"
+          className="block w-full border-0 bg-[#650b17]"
+          style={{ height: 'clamp(380px, calc(100dvh - 210px), 760px)' }}
+        />
+        <p className="px-3 py-2 text-center text-[11px] text-amber-100">Game not loading? <a href="https://tiger-spin.pages.dev/" target="_blank" rel="noopener noreferrer" className="underline">Open the standalone demo</a>.</p>
+      </div>
+    </section>
+  );
 
   return (
     <div className="pb-28 bg-[#f8f9fa] min-h-screen font-sans relative">
@@ -1210,7 +958,7 @@ export const PlayScreen: React.FC = () => {
               </div>
               <h3 className="text-xl font-black text-gray-900 mb-2 uppercase tracking-wide">Insufficient Coins</h3>
               <p className="text-gray-600 font-medium text-[15px] mb-6">
-                You do not have enough coins to play the quiz. Please recharge your wallet to continue.
+                You do not have enough coins to join this match. Please recharge your wallet to continue.
               </p>
               <div className="flex gap-3 mt-2">
                 <button 
@@ -1270,18 +1018,18 @@ export const PlayScreen: React.FC = () => {
           </button>
 
           <button
-            onClick={() => setActiveTab("quiz")}
+            onClick={() => setActiveTab("tiger")}
             className={`flex-1 flex items-center justify-center gap-1.5 transition-all rounded-lg ${
-              activeTab === "quiz"
+              activeTab === "tiger"
                 ? "bg-gradient-to-b from-[#2563eb] to-[#2563eb] text-white shadow-sm shadow-blue-500/20"
                 : "text-gray-500 hover:bg-gray-50"
             }`}
           >
-            <Lightbulb className="w-4 h-4" strokeWidth={2.5} />
+            <Gamepad2 className="w-4 h-4" strokeWidth={2.5} />
             <span
-              className={`text-[10px] font-bold uppercase tracking-wide ${activeTab === "quiz" ? "" : "text-gray-500"}`}
+              className={`text-[10px] font-bold uppercase tracking-wide ${activeTab === "tiger" ? "" : "text-gray-500"}`}
             >
-              Quiz
+              Tiger Spin
             </span>
           </button>
         </div>
@@ -1289,7 +1037,7 @@ export const PlayScreen: React.FC = () => {
 
       {activeTab === "match" && renderMatch()}
       {activeTab === "cricket" && renderCricket()}
-      {activeTab === "quiz" && renderQuiz()}
+      {activeTab === "tiger" && renderTigerSpin()}
 
       {joinModal.show && (
         <div className="fixed inset-0 bg-black/60 z-[100] flex items-center justify-center p-4">
