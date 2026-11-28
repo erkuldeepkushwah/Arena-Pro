@@ -916,28 +916,34 @@ export const PlayScreen: React.FC = () => {
     }
   };
 
-  // A normal Arena page: full app width, original cabinet ratio, and native page scrolling.
-  // Keep demo credits isolated from Arena wallet, deposits and withdrawals.
+  // Fit the entire portrait cabinet inside Arena's app width and available viewport height.
+  // The separate-origin demo has no access to Arena wallet data.
   const renderTigerSpin = () => (
-    <section className="mx-3 mt-3 overflow-hidden rounded-2xl border border-gray-200 bg-[#160908] shadow-sm" aria-label="Tiger Spin demo arcade">
-      <header className="border-b border-gray-100 bg-white px-4 py-2.5">
-        <h2 className="text-sm font-bold text-gray-900">Tiger Spin</h2>
-        <p className="text-[11px] text-gray-500">Demo credits only · No cash value or withdrawals</p>
+    <section className="flex min-h-0 w-full flex-1 flex-col overflow-hidden bg-[#650b17]" aria-label="Tiger Spin demo arcade">
+      <header className="flex shrink-0 items-center justify-between gap-2 px-3 py-1.5 text-amber-100">
+        <div className="min-w-0">
+          <h2 className="text-sm font-black leading-tight">Tiger Spin</h2>
+          <p className="text-[10px] leading-tight">Demo credits only · No cash value</p>
+        </div>
+        <a href="https://tiger-spin.pages.dev/" target="_blank" rel="noopener noreferrer" className="shrink-0 rounded-lg border border-amber-300/60 px-2 py-1.5 text-[11px] font-bold">Full screen ↗</a>
       </header>
-      <div className="relative w-full overflow-hidden" style={{ aspectRatio: '674 / 1462' }}>
+      <div className="relative flex min-h-0 flex-1 items-center justify-center overflow-hidden bg-[#160908]">
         <iframe
           title="Tiger Spin demo game"
           src="https://tiger-spin.pages.dev/"
           sandbox="allow-scripts allow-same-origin"
+          allow="fullscreen"
+          allowFullScreen
           referrerPolicy="no-referrer"
-          className="absolute inset-0 block h-full w-full border-0"
+          className="block h-full w-full border-0"
+          style={{ minHeight: 0 }}
         />
       </div>
     </section>
   );
 
   return (
-    <div className="pb-28 bg-[#f8f9fa] min-h-screen font-sans relative">
+    <div className={activeTab === "tiger" ? "relative flex h-[calc(100dvh-96px)] min-h-[320px] w-full flex-col overflow-hidden bg-[#f8f9fa] font-sans" : "pb-28 bg-[#f8f9fa] min-h-screen font-sans relative"}>
       <AnimatePresence>
         {showInsufficientCoinsModal && (
           <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
@@ -973,7 +979,7 @@ export const PlayScreen: React.FC = () => {
         )}
       </AnimatePresence>
 
-      <div className="px-5 mb-2 mt-4">
+      <div className={activeTab === "tiger" ? "mx-3 my-2 shrink-0" : "px-5 mb-2 mt-4"}>
         <div className="flex bg-white rounded-xl shadow-sm p-1 border border-gray-100 shadow-[0_4px_12px_rgba(0,0,0,0.02)] h-12">
           <button
             onClick={() => setActiveTab("match")}
